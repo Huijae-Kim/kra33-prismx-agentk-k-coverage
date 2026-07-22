@@ -1,0 +1,19 @@
+KRA33 PRISMX AgentK K-Coverage Repository License
+
+Except where otherwise noted, the original source code and documentation
+authored for this repository are made available under the
+Creative Commons Attribution-NonCommercial 4.0 International License:
+https://creativecommons.org/licenses/by-nc/4.0/
+
+In short:
+- attribution is required;
+- non-commercial use, sharing, and adaptation are allowed; and
+- commercial use requires separate permission from the rightsholder.
+
+This repository license does not apply to:
+- public datasets obtained from external providers;
+- processed or redistributed data bundles such as `_data/` or `data.zip`;
+- trademarks, logos, or other third-party materials.
+
+Use of those materials is governed by each original provider's terms.
+See `DATA_SOURCES.md` for source and attribution notes.

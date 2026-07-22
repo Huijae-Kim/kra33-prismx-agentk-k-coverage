@@ -1,0 +1,9 @@
+numpy
+pandas
+geopandas
+matplotlib
+shapely
+scipy
+mcp[cli]
+gdown
+tabulate
