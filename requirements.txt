@@ -1,9 +1,9 @@
+geopandas
+gdown
+matplotlib
+mcp[cli]
 numpy
 pandas
-geopandas
-matplotlib
-shapely
 scipy
-mcp[cli]
-gdown
+shapely
 tabulate
