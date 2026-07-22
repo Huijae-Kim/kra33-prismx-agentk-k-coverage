@@ -14,8 +14,13 @@ set -e  # 오류 발생 시 즉시 종료
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VENV_DIR="$SCRIPT_DIR/.venv"
-MCP_SCRIPT="$SCRIPT_DIR/gis_analysis_v7.py"
+MCP_SCRIPT="$SCRIPT_DIR/agentk_k_coverage.py"
 COMMANDS_DIR="$HOME/.claude/commands"
+MCP_SERVER_NAME="agentk-k-coverage"
+FS_SERVER_NAME="agentk-filesystem"
+SKILL_ARCHIVE="AGENTK-K-COVERAGE-SKILL.zip"
+SKILL_DIRNAME="AGENTK-K-COVERAGE-SKILL"
+COMMAND_NAME="agentk-k-coverage"
 
 echo ""
 echo "======================================================"
@@ -117,11 +122,11 @@ with open(config_path, "r", encoding="utf-8") as f:
     config = json.load(f)
 
 config.setdefault("mcpServers", {})
-config["mcpServers"]["gis-accessibility"] = {
+config["mcpServers"]["agentk-k-coverage"] = {
     "command": python_bin,
     "args": [mcp_script],
 }
-config["mcpServers"]["gis-filesystem"] = {
+config["mcpServers"]["agentk-filesystem"] = {
     "command": "npx",
     "args": ["-y", "@modelcontextprotocol/server-filesystem", script_dir],
 }
@@ -129,7 +134,7 @@ config["mcpServers"]["gis-filesystem"] = {
 with open(config_path, "w", encoding="utf-8") as f:
     json.dump(config, f, ensure_ascii=False, indent=2)
 
-print("   Claude Desktop에 'gis-accessibility' + 'gis-filesystem' MCP가 등록되었습니다.")
+print("   Claude Desktop에 'agentk-k-coverage' + 'agentk-filesystem' MCP가 등록되었습니다.")
 PYEOF
 fi
 
@@ -141,31 +146,31 @@ echo "▶ [5/5] Claude Code MCP 및 Skill 등록..."
 
 if command -v claude &> /dev/null; then
     # 이미 등록된 경우 제거 후 재등록
-    claude mcp remove gis-accessibility 2>/dev/null || true
-    claude mcp add gis-accessibility "$PYTHON_BIN" "$MCP_SCRIPT"
-    echo "   Claude Code에 'gis-accessibility' MCP가 등록되었습니다."
+    claude mcp remove "$MCP_SERVER_NAME" 2>/dev/null || true
+    claude mcp remove "$FS_SERVER_NAME" 2>/dev/null || true
+    claude mcp add "$MCP_SERVER_NAME" "$PYTHON_BIN" "$MCP_SCRIPT"
+    echo "   Claude Code에 '$MCP_SERVER_NAME' MCP가 등록되었습니다."
 
-    # gis-filesystem: GIS 설치 폴더 전용 파일 접근용
+    # agentk-filesystem: 결과 파일 접근용
     if command -v npx &> /dev/null; then
-        claude mcp remove gis-filesystem 2>/dev/null || true
-        claude mcp add gis-filesystem -- npx -y "@modelcontextprotocol/server-filesystem" "$SCRIPT_DIR"
-        echo "   Claude Code에 'gis-filesystem' MCP가 등록되었습니다."
+        claude mcp add "$FS_SERVER_NAME" -- npx -y "@modelcontextprotocol/server-filesystem" "$SCRIPT_DIR"
+        echo "   Claude Code에 '$FS_SERVER_NAME' MCP가 등록되었습니다."
     else
-        echo "   ℹ️  npx(Node.js)가 없어 'gis-filesystem'은 Claude Desktop에만 등록됩니다."
+        echo "   ℹ️  npx(Node.js)가 없어 '$FS_SERVER_NAME'은 Claude Desktop에만 등록됩니다."
     fi
 else
     echo "   ℹ️  Claude Code CLI가 설치되지 않았습니다. Claude Desktop만 설정됩니다."
 fi
 
 # Claude Code CLI용 Skill 설치
-if [ -f "$SCRIPT_DIR/GIS-ACCESSIBILITY-SKILL.zip" ]; then
+if [ -f "$SCRIPT_DIR/$SKILL_ARCHIVE" ]; then
     TMP_DIR=$(mktemp -d)
-    unzip -q "$SCRIPT_DIR/GIS-ACCESSIBILITY-SKILL.zip" -d "$TMP_DIR"
+    unzip -q "$SCRIPT_DIR/$SKILL_ARCHIVE" -d "$TMP_DIR"
     mkdir -p "$COMMANDS_DIR"
-    cp "$TMP_DIR/GIS-ACCESSIBILITY-SKILL/SKILL.md" "$COMMANDS_DIR/gis-accessibility.md"
+    cp "$TMP_DIR/$SKILL_DIRNAME/SKILL.md" "$COMMANDS_DIR/$COMMAND_NAME.md"
     rm -rf "$TMP_DIR"
-    echo "   [Claude Code] Skill 설치됨: $COMMANDS_DIR/gis-accessibility.md"
-    echo "   → Claude Code에서 /gis-accessibility 로 사용하세요."
+    echo "   [Claude Code] Skill 설치됨: $COMMANDS_DIR/$COMMAND_NAME.md"
+    echo "   → Claude Code에서 /$COMMAND_NAME 로 사용하세요."
 fi
 
 # ------------------------------------------------------------------------------
@@ -180,13 +185,13 @@ echo "  다음 단계:"
 echo "  1. Claude Desktop을 재시작하세요."
 echo "  2. [Claude Desktop] Skill 등록 방법:"
 echo "     Claude Desktop 상단 메뉴 → 사용자지정 → 스킬 → + → 스킬 업로드"
-echo "     → GIS-ACCESSIBILITY-SKILL.zip 선택"
-echo "     파일 위치: $SCRIPT_DIR/GIS-ACCESSIBILITY-SKILL.zip"
-echo "  3. [Claude Code CLI] /gis-accessibility 명령어로 Skill을 바로 사용할 수 있습니다."
+echo "     → $SKILL_ARCHIVE 선택"
+echo "     파일 위치: $SCRIPT_DIR/$SKILL_ARCHIVE"
+echo "  3. [Claude Code CLI] /$COMMAND_NAME 명령어로 Skill을 바로 사용할 수 있습니다."
 echo ""
 echo "  등록된 MCP 서버:"
-echo "    - gis-accessibility : GIS 분석 도구 (Python)"
-echo "    - gis-filesystem    : GIS 결과 파일 접근 (Node.js/npx)"
+echo "    - $MCP_SERVER_NAME : AgentK 분석 도구 (Python)"
+echo "    - $FS_SERVER_NAME  : 결과 파일 접근 (Node.js/npx)"
 echo "      → 접근 허용 폴더: $SCRIPT_DIR"
 echo ""
 echo "  결과 파일 저장 위치: $SCRIPT_DIR/_results/"

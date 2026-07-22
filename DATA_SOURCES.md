@@ -1,6 +1,6 @@
 # Data Sources
 
-이 문서는 `kra33-prismx-agentk-k-coverage` 저장소에서 사용한 데이터의 원출처와 이용 시 유의사항을 정리합니다.
+이 문서는 AgentK K-Coverage 저장소에서 사용한 데이터의 원출처와 이용 시 유의사항을 정리합니다.
 
 ## 원칙
 

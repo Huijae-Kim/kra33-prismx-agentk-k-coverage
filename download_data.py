@@ -1,7 +1,7 @@
 """
 download_data.py
 ----------------
-`kra33-prismx-agentk-k-coverage`에서 사용하는 `_data/` 번들을 Google Drive에서 자동으로 다운로드합니다.
+AgentK K-Coverage에서 사용하는 `_data/` 번들을 Google Drive에서 자동으로 다운로드합니다.
 
 사용법:
     python download_data.py
